@@ -19,6 +19,8 @@ Supabase/Vercel değerlendirildi; bu hacimde (pilot: 100 ziyaretçi, yıl: binle
 
 **Genişletilebilirlik:** Tüm uçlar `dna.*` önekiyle ayrı dosyada (`KariyerDna.js`); yeni bir deneyim (yarışma, başka test) aynı kalıpla `experience-adi/` klasörü + ayrı önek olarak eklenir. Tasarım sistemi `app.css` içindeki değişkenlerdedir.
 
+**Görsel yön (Umut Bey seçimi, 15 Ara 2026): "Poster / Wrapped".** Siyah zemin (#0A0A0B), hareketli neon ışık lekeleri (pembe #FF4D8D, amber #FFB13D, mor #5B5BFF, mercan #FF7A59; yalnız transform animasyonu, `prefers-reduced-motion` açıkken durur), dev rakamlar (Space Grotesk), beyaz hap butonlar. Sonuç ekranında ana leke kullanıcının karakter rengine döner. Uzun metinli ekranlarda (form, ofis, ekip, ortaklık) lekeler sakinleşir (`body.sakin`).
+
 ### Dosyalar
 
 ```
@@ -29,7 +31,7 @@ kariyer/kariyer-dna/
   ayar.js                         API adresi, KVKK metin sürümü, iletişim e-postası
   kvkk.html                       Aydınlatma metni + rıza metinleri (TASLAK)
   panel/                          Yönetim paneli
-  font/                           Manrope (SIL OFL), kendi sunucumuzdan (Google Fonts'a istek yok)
+  font/                           Manrope + Space Grotesk (ikisi de SIL OFL), kendi sunucumuzdan (Google Fonts'a istek yok)
   og.png                          Sosyal paylaşım önizleme görseli 1200×630
   _test/                          Testler (yayınlanmaz)
 apps-script/projects/danisman-takip/

@@ -42,9 +42,11 @@ test("Girişimci DNA: 12 soru, geri dönüş, yenileme sonrası devam, doğru so
   const g = olustur(); const { ctx, p } = await yeniSayfa(g);
   const cevap = [0, 1, 2, 3, 1, 1, 2, 0, 3, 1, 2, 1];
   await p.goto(adres + "/kariyer-dna/?utm_source=whatsapp");
-  assert.match(await p.textContent("h1"), /Kendini ne kadar/);
+  assert.match(await p.textContent("h1"), /Kariyer\s*DNA/);
+  assert.match(await p.textContent(".ekran"), /Kendini ne kadar tanıyorsun/);
   assert.match(await p.textContent(".meta"), /12 soru.*Yaklaşık 3 dakika/);
   await p.click("#basla");
+  await p.waitForSelector("[data-alan]");
   assert.equal(await p.locator("[data-alan]").count(), 3);
   await p.click('[data-alan="calismiyor"]');
   await p.waitForSelector('.etiket:has-text("GİRİŞİMCİ DNA")');
@@ -62,7 +64,7 @@ test("Girişimci DNA: 12 soru, geri dönüş, yenileme sonrası devam, doğru so
   await cevapla(p, cevap, 4);
   await p.waitForSelector("#paylas", { timeout: 10000 });
   const beklenen = M.puanla("girisimci", cevap);
-  assert.match(await p.textContent(".sonuc-ana h2"), new RegExp(M.KARAKTERLER[beklenen.birincil].ad));
+  assert.match(await p.textContent(".sonuc-ana h1"), new RegExp(M.KARAKTERLER[beklenen.birincil].ad));
   assert.match(await p.textContent(".ikincil-kart"), new RegExp(M.KARAKTERLER[beklenen.ikincil].ad));
   for (const b of ["Güçlü üç özelliğin", "Seni motive eden şey", "Çalışma yaklaşımın", "Güçlü yönlerin", "Gelişim alanın", "Sana uygun olabilecek çalışma modeli"]) assert.ok((await p.textContent("#ekran")).includes(b), b);
   await p.waitForTimeout(1600);
@@ -80,7 +82,7 @@ test("Profesyonel DNA akışı ayrı soru setiyle açılır", async () => {
   const cevap = Array(12).fill(3);
   await testiCoz(p, "gayrimenkul", cevap);
   await p.waitForSelector('.etiket:has-text("PROFESYONEL DNA")');
-  assert.match(await p.textContent(".sonuc-ana h2"), /Stratejist/);
+  assert.match(await p.textContent(".sonuc-ana h1"), /Stratejist/);
   await p.waitForTimeout(1200);
   assert.equal(g.tablo("Oturumlar")[1][4], "profesyonel");
   assert.deepEqual(p.hatalar, []);
@@ -148,7 +150,7 @@ test("Bağlantı yokken test sonucu yine görünür; bağlantı gelince form cev
   kapali = true;
   await cevapla(p, Array(12).fill(1));
   await p.waitForSelector("#paylas", { timeout: 10000 });
-  assert.match(await p.textContent(".sonuc-ana h2"), /İlişki Mimarı/);
+  assert.match(await p.textContent(".sonuc-ana h1"), /İlişki Mimarı/);
   assert.equal(g.tablo("Oturumlar"), null);
   kapali = false;
   await p.click("#devam"); await p.click('[data-m="ortaklik"]'); await p.click("[data-ilgi]");

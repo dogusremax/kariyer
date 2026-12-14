@@ -1,4 +1,4 @@
-/* Kariyer DNA'n — 9:16 paylaşım kartı (Instagram Story / WhatsApp), 1080×1920 PNG
+/* Kariyer DNA'n — 9:16 paylaşım kartı (Poster / Wrapped) (Instagram Story / WhatsApp), 1080×1920 PNG
  * Harici kütüphane yok; yalnız <canvas>. */
 (function () {
   "use strict";
@@ -29,82 +29,83 @@
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
 
+  function leke(ctx, x, y, r, renk, alfa) {
+    var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, hexA(renk, alfa)); g.addColorStop(1, hexA(renk, 0));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  function hexA(h, a) {
+    var n = parseInt(h.slice(1), 16);
+    return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")";
+  }
+
+  /* "Poster / Wrapped" kartı: siyah zemin, neon lekeler, dev yüzde */
   function kartUret(v) {
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var ctx = cv.getContext("2d");
-    var font = '"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif';
-    var hazir = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("800 80px Manrope"), document.fonts.load("600 40px Manrope")]).catch(function () { }) : Promise.resolve();
-    return hazir.then(function () { return Promise.all([svgResim(v.ikon[v.birincilKod], v.renk), svgResim(v.ikon[v.ikincilKod], "#67B7FF")]); }).then(function (r) {
-      var ikonB = r[0], ikonI = r[1];
-      // zemin
-      var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#071426"); g.addColorStop(1, "#0D2038");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      var rg = ctx.createRadialGradient(W * .9, 80, 10, W * .9, 80, 900); rg.addColorStop(0, "rgba(47,128,237,.55)"); rg.addColorStop(1, "rgba(47,128,237,0)");
-      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
-      var rg2 = ctx.createRadialGradient(0, H, 10, 0, H, 800); rg2.addColorStop(0, "rgba(103,183,255,.22)"); rg2.addColorStop(1, "rgba(103,183,255,0)");
-      ctx.fillStyle = rg2; ctx.fillRect(0, 0, W, H);
-      // ızgara
-      ctx.strokeStyle = "rgba(216,226,239,.05)"; ctx.lineWidth = 1;
-      for (var x = 0; x <= W; x += 72) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-      for (var y = 0; y <= H; y += 72) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-      // DNA sarmalı (sağ üst köşe, başlığın yanında)
-      for (var i = 0; i < 11; i++) {
-        var yy = 130 + i * 42, a = i * .55, cx = W - 190, gen = 80;
-        var x1 = cx + Math.sin(a) * gen, x2 = cx - Math.sin(a) * gen, z = (Math.cos(a) + 1) / 2;
-        ctx.strokeStyle = "rgba(103,183,255,.18)"; ctx.beginPath(); ctx.moveTo(x1, yy); ctx.lineTo(x2, yy); ctx.stroke();
-        ctx.fillStyle = "rgba(255,255,255," + (.25 + z * .6) + ")"; ctx.beginPath(); ctx.arc(x1, yy, 3 + z * 6, 0, 7); ctx.fill();
-        ctx.fillStyle = "rgba(103,183,255," + (.25 + (1 - z) * .6) + ")"; ctx.beginPath(); ctx.arc(x2, yy, 3 + (1 - z) * 6, 0, 7); ctx.fill();
-      }
-      var L = 96;
-      ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = "#8FA3BD"; ctx.font = "800 30px " + font;
-      ctx.fillText("D O Ğ U Ş   E X P E R I E N C E", L, 200);
-      ctx.fillStyle = "#FFFFFF"; ctx.font = "800 104px " + font;
-      ctx.fillText("KARİYER", L, 350); ctx.fillText("DNA'N", L, 462);
-      ctx.fillStyle = "#67B7FF"; ctx.font = "700 34px " + font; ctx.fillText(v.akisAd, L, 530);
+    var bas = '"Space Grotesk", "Manrope", system-ui, sans-serif', font = '"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif';
+    var hazir = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("700 80px 'Space Grotesk'"), document.fonts.load("600 40px Manrope")]).catch(function () { }) : Promise.resolve();
+    return hazir.then(function () { return svgResim(v.ikon[v.birincilKod], "#FFFFFF"); }).then(function (ikonB) {
+      ctx.fillStyle = "#0A0A0B"; ctx.fillRect(0, 0, W, H);
+      leke(ctx, 120, 420, 980, v.renk, .85);
+      leke(ctx, 1020, 760, 820, "#FFB13D", .62);
+      leke(ctx, 300, 40, 700, "#5B5BFF", .5);
+      leke(ctx, 980, 1760, 760, "#FF4D8D", .35);
+      // alt yarıyı okunur kılmak için koyulaştır
+      var k = ctx.createLinearGradient(0, 900, 0, H); k.addColorStop(0, "rgba(10,10,11,0)"); k.addColorStop(.45, "rgba(10,10,11,.82)"); k.addColorStop(1, "rgba(10,10,11,.95)");
+      ctx.fillStyle = k; ctx.fillRect(0, 0, W, H);
 
-      // birincil kart (yükseklik içeriğe göre)
-      var ky = 600, ic = W - 2 * L - 40;
-      var fs = 92; ctx.font = "800 " + fs + "px " + font;
-      while (ctx.measureText(v.birincil).width > ic && fs > 56) { fs -= 4; ctx.font = "800 " + fs + "px " + font; }
-      var bs = satirlar(ctx, v.birincil, ic).slice(0, 2);
-      ctx.font = "600 40px " + font;
-      var as = satirlar(ctx, v.aciklama, ic).slice(0, 3);
-      var adY = ky + 236 + (fs + 6) * bs.length, ay = adY + 66, kh = ay + (as.length - 1) * 54 + 56 - ky;
-      yuvarlak(ctx, L - 16, ky, W - 2 * L + 32, kh, 44);
-      var kg = ctx.createLinearGradient(0, ky, 0, ky + kh); kg.addColorStop(0, "rgba(28,64,112,.96)"); kg.addColorStop(1, "rgba(13,32,58,.96)");
-      ctx.fillStyle = kg; ctx.fill(); ctx.strokeStyle = "rgba(103,183,255,.5)"; ctx.lineWidth = 2; ctx.stroke();
-      ctx.drawImage(ikonB, L + 24, ky + 48, 120, 120);
-      ctx.fillStyle = "#67B7FF"; ctx.font = "800 28px " + font; ctx.fillText("BİRİNCİL KARAKTERİM", L + 24, ky + 236);
-      ctx.fillStyle = "#FFFFFF"; ctx.font = "800 " + fs + "px " + font;
-      bs.forEach(function (t, j) { ctx.fillText(t, L + 24, ky + 236 + (fs + 6) * (j + 1)); });
-      ctx.fillStyle = "#D8E2EF"; ctx.font = "600 40px " + font;
-      as.forEach(function (t, j) { ctx.fillText(t, L + 24, ay + j * 54); });
+      var L = 88; ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "rgba(255,255,255,.78)"; ctx.font = "600 30px " + bas;
+      ctx.fillText("K A R İ Y E R   D N A ' N", L, 170);
+      ctx.textAlign = "right"; ctx.fillText(v.akisAd.toLocaleUpperCase("tr-TR"), W - L, 170); ctx.textAlign = "left";
 
-      // ikincil
-      var iy = ky + kh + 36;
-      yuvarlak(ctx, L - 16, iy, W - 2 * L + 32, 150, 36);
-      ctx.fillStyle = "rgba(13,32,56,.85)"; ctx.fill(); ctx.strokeStyle = "rgba(103,183,255,.25)"; ctx.stroke();
-      ctx.drawImage(ikonI, L + 20, iy + 39, 72, 72);
-      ctx.fillStyle = "#8FA3BD"; ctx.font = "700 28px " + font; ctx.fillText("İkincil karakterim", L + 120, iy + 64);
-      ctx.fillStyle = "#FFFFFF"; ctx.font = "800 46px " + font; ctx.fillText(v.ikincil, L + 120, iy + 118);
+      // dev yüzde
+      ctx.fillStyle = "#FFFFFF"; ctx.font = "700 170px " + bas;
+      ctx.fillText("%", L - 6, 500); var pw = ctx.measureText("%").width;
+      ctx.font = "700 470px " + bas; ctx.fillText(String(v.yuzde), L + pw + 4, 690);
 
-      // puan çubukları
-      var py = iy + 222;
+      // karakter adı
+      var ic = W - 2 * L, fs = 150; ctx.font = "700 " + fs + "px " + bas;
+      var kel = v.birincil.split(" "), satir = kel.length > 1 && !/\+/.test(v.birincil) ? [kel.slice(0, Math.ceil(kel.length / 2)).join(" "), kel.slice(Math.ceil(kel.length / 2)).join(" ")] : satirlar(ctx, v.birincil, ic);
+      while (satir.some(function (t) { return ctx.measureText(t).width > ic; }) && fs > 70) { fs -= 6; ctx.font = "700 " + fs + "px " + bas; satir = satirlar(ctx, v.birincil, ic); }
+      satir = satir.slice(0, 3);
+      var y = 830;
+      satir.forEach(function (t, j) { ctx.fillText(t, L, y + j * fs * .95); });
+      y += (satir.length - 1) * fs * .95 + 90;
+
+      // özellik hapları
+      ctx.font = "600 34px " + font; var x = L;
+      (v.ozellikler || []).slice(0, 3).forEach(function (o) {
+        var w = ctx.measureText(o).width + 56;
+        if (x + w > W - L) return;
+        yuvarlak(ctx, x, y - 46, w, 70, 35); ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#FFFFFF"; ctx.fillText(o, x + 28, y + 2); x += w + 16;
+      });
+      y += 110;
+
+      // açıklama
+      ctx.fillStyle = "#D9D9E0"; ctx.font = "500 42px " + font;
+      satirlar(ctx, v.aciklama, ic).slice(0, 3).forEach(function (t, j) { ctx.fillText(t, L, y + j * 58); });
+
+      // puan listesi
+      var py = Math.min(Math.max(y + 3 * 58 + 40, 1240), 1440);
       v.puanlar.forEach(function (p, j) {
-        var yy2 = py + j * 56;
-        ctx.fillStyle = "#D8E2EF"; ctx.font = "700 30px " + font; ctx.fillText(p.ad, L, yy2);
-        var bx = L + 330, bw = W - L - bx - 110;
-        yuvarlak(ctx, bx, yy2 - 22, bw, 16, 8); ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.fill();
-        yuvarlak(ctx, bx, yy2 - 22, Math.max(16, bw * p.yuzde / 100), 16, 8); ctx.fillStyle = p.renk; ctx.fill();
-        ctx.fillStyle = "#FFFFFF"; ctx.font = "800 30px " + font; ctx.textAlign = "right"; ctx.fillText("%" + p.yuzde, W - L, yy2); ctx.textAlign = "left";
+        var yy = py + j * 52;
+        ctx.fillStyle = j === 0 ? "#FFFFFF" : "#9A9AA6"; ctx.font = (j === 0 ? "700 " : "500 ") + "30px " + font; ctx.fillText(p.ad, L, yy);
+        var bx = L + 300, bw = W - L - bx - 100;
+        yuvarlak(ctx, bx, yy - 19, bw, 12, 6); ctx.fillStyle = "rgba(255,255,255,.1)"; ctx.fill();
+        yuvarlak(ctx, bx, yy - 19, Math.max(12, bw * p.yuzde / 100), 12, 6); ctx.fillStyle = p.renk; ctx.fill();
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "700 30px " + bas; ctx.textAlign = "right"; ctx.fillText("%" + p.yuzde, W - L, yy); ctx.textAlign = "left";
       });
 
-      // alt imza
-      ctx.fillStyle = "#FFFFFF"; ctx.font = "800 44px " + font; ctx.fillText("Sen hangi çalışma karakterisin?", L, H - 196);
-      ctx.fillStyle = "#67B7FF"; ctx.font = "700 32px " + font; ctx.fillText("Kendini keşfet. Potansiyelini gör.", L, H - 146);
-      ctx.strokeStyle = "rgba(103,183,255,.3)"; ctx.beginPath(); ctx.moveTo(L, H - 112); ctx.lineTo(W - L, H - 112); ctx.stroke();
-      ctx.fillStyle = "#8FA3BD"; ctx.font = "700 28px " + font; ctx.fillText("DOĞUŞ EXPERIENCE · RE/MAX Doğuş · Kadıköy / Fikirtepe", L, H - 66);
+      // ikon + alt imza
+      ctx.globalAlpha = .9; ctx.drawImage(ikonB, W - L - 110, 96 + 110, 110, 110); ctx.globalAlpha = 1;
+      ctx.fillStyle = "#FFFFFF"; ctx.font = "700 46px " + bas; ctx.fillText("Sen hangisisin?", L, H - 150);
+      ctx.fillStyle = "#9A9AA6"; ctx.font = "600 28px " + font; ctx.fillText("DOĞUŞ EXPERIENCE · RE/MAX Doğuş · Kadıköy", L, H - 96);
+      var ng = ctx.createLinearGradient(W - L - 220, 0, W - L, 0); ng.addColorStop(0, "#FF4D8D"); ng.addColorStop(1, "#FFB13D");
+      ctx.fillStyle = ng; yuvarlak(ctx, W - L - 220, H - 196, 220, 64, 32); ctx.fill();
+      ctx.fillStyle = "#0A0A0B"; ctx.font = "700 30px " + bas; ctx.textAlign = "center"; ctx.fillText("Testi çöz ↗", W - L - 110, H - 153); ctx.textAlign = "left";
       return new Promise(function (ok, hata) { cv.toBlob(function (b) { b ? ok(b) : hata(new Error("toBlob")); }, "image/png"); });
     });
   }

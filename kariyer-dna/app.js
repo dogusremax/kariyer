@@ -149,7 +149,8 @@
     var h = (location.hash || "").replace(/^#/, "");
     gecerli = h;
     clearTimeout(ilerlemeZaman); // kullanıcı geçiş sırasında geri bastıysa otomatik ilerleme iptal
-    durdurDna();
+    document.documentElement.style.removeProperty("--k");
+    document.body.classList.toggle("sakin", /^(form|izinler|ortaklik|ofis|ekip|tesekkur)$/.test(h));
     var m = h.match(/^soru-(\d{1,2})$/);
     if (m) return soruEkrani(+m[1] - 1);
     switch (h) {
@@ -173,19 +174,18 @@
     var yarim = !durum.sonuc && durum.akis && durum.cevaplar.length > 0;
     var davet = davetKarakter ? '<div class="davet"><span style="color:' + M.KARAKTERLER[davetKarakter].renk + ';width:22px;height:22px;flex:none">' + IKON[davetKarakter] + '</span><span>Arkadaşın <b>' + e(M.KARAKTERLER[davetKarakter].ad) + '</b> çıktı. Peki sen hangi çalışma karakterisin?</span></div>' : "";
     ciz(
-      '<div class="hero" aria-hidden="true"><canvas id="dna"></canvas></div>' + davet +
-      '<div class="yigin"><span class="etiket">Kariyer DNA\'n</span>' +
-      '<h1 class="dev">Kendini ne kadar <span class="vurgu">tanıyorsun?</span></h1>' +
-      '<p class="alt">İş hayatındaki karakterini keşfetmeye hazır mısın?</p>' +
-      '<p class="alt" style="opacity:.75">3 dakikalık bir deneyimle seni harekete geçiren şeyleri keşfet.</p></div>' +
-      '<div class="bosluk" style="min-height:22px"></div>' +
+      '<div class="poster-ust" aria-hidden="true"></div>' + davet +
+      '<div class="yigin"><span class="etiket">RE/MAX Doğuş sunar</span>' +
+      '<h1 class="dev">Kariyer<br><span class="vurgu">DNA\'n.</span></h1>' +
+      '<p class="alt" style="font:700 20px/1.3 var(--baslik);color:#fff;letter-spacing:-.01em">Kendini ne kadar tanıyorsun?</p>' +
+      '<p class="alt" style="opacity:.8">12 soru, yaklaşık 3 dakika. İş hayatında seni harekete geçiren şeyleri keşfet.</p></div>' +
+      '<div style="min-height:26px"></div>' +
       '<div class="btn-grup">' +
       (yarim ? '<button class="btn btn-ana" id="devam">Kaldığın yerden devam et (' + Math.min(durum.cevaplar.length + 1, 12) + ' / 12)</button>' :
         durum.sonuc ? '<button class="btn btn-ana" id="sonucum">Sonucumu tekrar gör</button>' : '<button class="btn btn-ana" id="basla">DNA\'mı Keşfet</button>') +
       ((yarim || durum.sonuc) ? '<button class="btn btn-ikincil" id="yeniden">Testi baştan çöz</button>' : '') +
       '</div><div class="meta"><span>12 soru</span><span>Yaklaşık 3 dakika</span><span>Kişisel keşif deneyimi</span></div>' +
       altBilgi(), {}, function () {
-        baslatDna($("#dna"));
         var b = $("#basla"), d = $("#devam"), s = $("#sonucum"), y = $("#yeniden");
         if (b) b.onclick = function () { git("alan"); };
         if (d) d.onclick = function () { git("soru-" + Math.min(durum.cevaplar.length + 1, 12)); };
@@ -246,7 +246,8 @@
     if (i > durum.cevaplar.length) return git("soru-" + (durum.cevaplar.length + 1), true); // atlama yok
     if (!durum.basla) { durum.basla = Date.now(); kaydet(); }
     var s = t.sorular[i], secili = durum.cevaplar[i];
-    ciz('<h1 class="soru-metni" id="soru-baslik">' + e(s.s) + '</h1><div class="secenekler" role="group" aria-labelledby="soru-baslik">' +
+    var no = ("0" + (i + 1)).slice(-2);
+    ciz('<div class="soru-no" aria-hidden="true">' + no.charAt(0) + '<span>' + no.charAt(1) + '</span></div><h1 class="soru-metni" id="soru-baslik">' + e(s.s) + '</h1><div class="secenekler" role="group" aria-labelledby="soru-baslik">' +
       s.c.map(function (c, j) { return '<button class="secenek" data-c="' + j + '" aria-pressed="' + (secili === j) + '"><span class="harf">' + M.HARFLER[j] + '</span><span>' + e(c) + '</span></button>'; }).join("") +
       '</div><div class="bosluk"></div>' +
       (secili != null && i < 11 ? '<button class="btn btn-metin" id="sonraki" style="margin-top:16px">Sonraki soru ' + IKON.ok + '</button>' : ''),
@@ -293,13 +294,15 @@
   function sonucEkrani() {
     var s = durum.sonuc, met = M.sonucMetni(durum.akis, s), K = M.KARAKTERLER, b = K[s.birincil], ik = K[s.ikincil];
     var dengeliBaslik = s.dengeli ? s.esitler.map(function (k) { return K[k].ad; }).join(" + ") : b.ad;
-    var html = '<div class="yigin" style="margin-top:10px"><span class="etiket">' + e(M.TESTLER[durum.akis].ad) + '</span><h1 class="baslik">Senin Kariyer DNA\'n ortaya çıktı!</h1></div>' +
-      '<section class="sonuc-ana" style="margin-top:20px"><span class="yuzde">%' + s.yuzde[s.birincil] + '</span><div class="glif" style="color:' + b.renk + '">' + IKON[s.birincil] + '</div>' +
-      '<div class="kucuk" style="color:var(--acik-mavi);font-weight:800;letter-spacing:.14em;text-transform:uppercase">' + (s.dengeli ? "Dengeli sonuç" : "Birincil karakterin") + '</div>' +
-      '<h2 style="margin:6px 0 10px">' + e(dengeliBaslik) + '</h2><p style="font-size:16px;color:var(--metin)">' + e(b.aciklama) + '</p>' +
+    document.documentElement.style.setProperty("--k", b.renk);
+    var html = '<section class="sonuc-ana" style="margin-top:6px"><div class="ust-satir"><span class="etiket">' + e(M.TESTLER[durum.akis].ad) + ' · ' + (s.dengeli ? "Dengeli sonuç" : "Senin DNA\'n") + '</span><div class="glif" style="color:' + b.renk + '">' + IKON[s.birincil] + '</div></div>' +
+      '<span class="yuzde" aria-label="Yüzde ' + s.yuzde[s.birincil] + '"><small>%</small>' + s.yuzde[s.birincil] + '</span>' +
+      '<h1>' + e(dengeliBaslik) + '</h1>' +
+      '<p class="etiket" style="margin-top:18px">Güçlü üç özelliğin</p><div class="cipler" style="margin-top:10px">' + met.ucOzellik.map(function (x) { return '<span class="cip">' + e(x) + '</span>'; }).join("") + '</div>' +
+      '<p class="aciklama">' + e(b.aciklama) + '</p>' +
       (met.dengeNotu ? '<p class="kucuk" style="margin-top:10px">' + e(met.dengeNotu) + '</p>' : '') + '</section>' +
+      '<div class="btn-grup" style="margin-top:22px"><button class="btn btn-ana" id="paylas">' + IKON.paylas + 'Story\'de / WhatsApp\'ta paylaş</button></div>' +
       '<div class="kart ikincil-kart" style="margin-top:12px"><div class="glif" style="color:' + ik.renk + '">' + IKON[s.ikincil] + '</div><div><span class="kucuk">İkincil karakterin</span><br><b>' + e(ik.ad) + '</b><p class="kucuk" style="margin-top:2px">' + e(ik.kisaAciklama) + '</p></div></div>' +
-      '<div class="kart" style="margin-top:12px"><h3>Güçlü üç özelliğin</h3><div class="cipler" style="margin-top:8px">' + met.ucOzellik.map(function (x) { return '<span class="cip">' + e(x) + '</span>'; }).join("") + '</div></div>' +
       '<div class="kart" style="margin-top:12px"><h3>Seni motive eden şey</h3><p>' + e(met.motivasyon) + '</p></div>' +
       '<div class="kart" style="margin-top:12px"><h3>Çalışma yaklaşımın</h3><p>' + e(met.yaklasim) + '</p></div>' +
       '<div class="kart" style="margin-top:12px"><h3>Güçlü yönlerin</h3><ul class="liste-tik" style="margin-top:8px">' + met.gucluYonler.map(function (x) { return '<li>' + e(x) + '</li>'; }).join("") + '</ul></div>' +
@@ -308,14 +311,14 @@
       '<div class="kart" style="margin-top:12px"><h3>Karakter haritan</h3><div class="puanlar" style="margin-top:10px">' +
       s.sira.map(function (k) { return '<div class="puan-satir"><span>' + e(K[k].ad) + '</span><span class="cubuk"><i style="--renk:' + K[k].renk + '" data-w="' + s.yuzde[k] + '"></i></span><b>%' + s.yuzde[k] + '</b></div>'; }).join("") +
       '</div><p class="kucuk" style="margin-top:10px">Yüzde, her karakterde bu testte alınabilecek en yüksek puana göre hesaplanır.</p></div>' +
-      '<div class="btn-grup" style="margin-top:20px"><button class="btn btn-ana" id="paylas">' + IKON.paylas + 'Sonucumu Paylaş</button>' +
+      '<div class="btn-grup" style="margin-top:20px"><button class="btn btn-ana" id="paylas2">' + IKON.paylas + 'Sonucumu Paylaş</button>' +
       '<button class="btn btn-ikincil" id="kaydet">' + IKON.indir + 'Sonucumu Görsel Olarak Kaydet</button>' +
       '<button class="btn btn-ikincil" id="devam">Devam Et ' + IKON.ok + '</button></div>' +
       '<p class="uyari" style="margin-top:16px">' + e(met.uyari) + '</p>' +
       '<button class="btn btn-metin" id="yeniden" style="margin-top:6px">Testi yeniden çöz</button>';
     ciz(html, { geri: false }, function () {
       requestAnimationFrame(function () { ekranEl.querySelectorAll("[data-w]").forEach(function (i) { i.style.width = i.getAttribute("data-w") + "%"; }); });
-      $("#paylas").onclick = function () { kartAc("paylas"); };
+      $("#paylas").onclick = $("#paylas2").onclick = function () { kartAc("paylas"); };
       $("#kaydet").onclick = function () { kartAc("kaydet"); };
       $("#devam").onclick = function () { git("marka"); };
       $("#yeniden").onclick = function () { durum = yeniDurum(); kaydet(); olay("yeniden_coz"); git("alan"); };
@@ -345,6 +348,7 @@
       birincil: s.dengeli ? s.esitler.map(function (k) { return K[k].ad; }).join(" + ") : K[s.birincil].ad,
       birincilKod: s.birincil, ikincil: K[s.ikincil].ad, ikincilKod: s.ikincil,
       aciklama: K[s.birincil].kisaAciklama, renk: K[s.birincil].renk, ikon: IKON,
+      yuzde: s.yuzde[s.birincil], ikincilYuzde: s.yuzde[s.ikincil], ozellikler: M.sonucMetni(durum.akis, s).ucOzellik,
       puanlar: s.sira.map(function (k) { return { ad: K[k].ad, yuzde: s.yuzde[k], renk: K[k].renk }; })
     }).then(function (blob) {
       var u = URL.createObjectURL(blob), dosya;
@@ -557,39 +561,6 @@
           };
         });
       });
-  }
-
-  /* ---------- açılış animasyonu: DNA sarmalı ---------- */
-  var dnaRaf = null;
-  function durdurDna() { if (dnaRaf) cancelAnimationFrame(dnaRaf); dnaRaf = null; }
-  function baslatDna(cv) {
-    if (!cv || !cv.getContext) return;
-    var ctx = cv.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2), w, h;
-    var azHareket = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function boyut() { w = cv.clientWidth; h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    boyut(); window.addEventListener("resize", boyut, { passive: true });
-    var son = 0;
-    function kare(t) {
-      if (!cv.isConnected) return durdurDna();
-      dnaRaf = azHareket ? null : requestAnimationFrame(kare);
-      if (t - son < 33 && !azHareket) return; son = t;
-      ctx.clearRect(0, 0, w, h);
-      var n = 26, faz = (t || 0) / 1400, cx = w / 2, gen = Math.min(w * .32, 150);
-      for (var i = 0; i < n; i++) {
-        var y = h * .06 + (h * .88) * i / (n - 1), a = i * .42 + faz;
-        var x1 = cx + Math.sin(a) * gen, x2 = cx + Math.sin(a + Math.PI) * gen, z1 = (Math.cos(a) + 1) / 2, z2 = 1 - z1;
-        ctx.strokeStyle = "rgba(103,183,255," + (0.08 + 0.18 * Math.min(z1, z2) * 2) + ")"; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
-        [[x1, z1], [x2, z2]].forEach(function (p, j) {
-          var r = 1.6 + p[1] * 3.2;
-          ctx.fillStyle = j ? "rgba(103,183,255," + (0.35 + p[1] * .65) + ")" : "rgba(255,255,255," + (0.3 + p[1] * .7) + ")";
-          ctx.shadowColor = "#2F80ED"; ctx.shadowBlur = p[1] * 14;
-          ctx.beginPath(); ctx.arc(p[0], y, r, 0, Math.PI * 2); ctx.fill();
-        });
-        ctx.shadowBlur = 0;
-      }
-    }
-    kare(0); if (!azHareket) dnaRaf = requestAnimationFrame(kare);
   }
 
   /* ---------- başlat ---------- */
