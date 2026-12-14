@@ -177,7 +177,7 @@
       '<div class="poster-ust" aria-hidden="true"></div>' + davet +
       '<div class="yigin"><span class="etiket">RE/MAX Doğuş sunar</span>' +
       '<h1 class="dev">Kariyer<br><span class="vurgu">DNA\'n.</span></h1>' +
-      '<p class="alt" style="font:700 20px/1.3 var(--baslik);color:#fff;letter-spacing:-.01em">Kendini ne kadar tanıyorsun?</p>' +
+      '<p class="alt" style="font:400 20px/1.3 var(--baslik);color:#fff;letter-spacing:-.01em">Kendini ne kadar tanıyorsun?</p>' +
       '<p class="alt" style="opacity:.8">12 soru, yaklaşık 3 dakika. İş hayatında seni harekete geçiren şeyleri keşfet.</p></div>' +
       '<div style="min-height:26px"></div>' +
       '<div class="btn-grup">' +

@@ -43,8 +43,8 @@
   function kartUret(v) {
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var ctx = cv.getContext("2d");
-    var bas = '"Space Grotesk", "Manrope", system-ui, sans-serif', font = '"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif';
-    var hazir = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("700 80px 'Space Grotesk'"), document.fonts.load("600 40px Manrope")]).catch(function () { }) : Promise.resolve();
+    var bas = '"Archivo Black", "Archivo", system-ui, sans-serif', font = '"Archivo", system-ui, -apple-system, "Segoe UI", sans-serif';
+    var hazir = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("400 80px 'Archivo Black'"), document.fonts.load("600 40px Archivo"), document.fonts.load("500 40px Archivo")]).catch(function () { }) : Promise.resolve();
     return hazir.then(function () { return svgResim(v.ikon[v.birincilKod], "#FFFFFF"); }).then(function (ikonB) {
       ctx.fillStyle = "#0A0A0B"; ctx.fillRect(0, 0, W, H);
       leke(ctx, 120, 420, 980, v.renk, .85);
@@ -56,19 +56,19 @@
       ctx.fillStyle = k; ctx.fillRect(0, 0, W, H);
 
       var L = 88; ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = "rgba(255,255,255,.78)"; ctx.font = "600 30px " + bas;
+      ctx.fillStyle = "rgba(255,255,255,.78)"; ctx.font = "600 30px " + font;
       ctx.fillText("K A R İ Y E R   D N A ' N", L, 170);
       ctx.textAlign = "right"; ctx.fillText(v.akisAd.toLocaleUpperCase("tr-TR"), W - L, 170); ctx.textAlign = "left";
 
       // dev yüzde
-      ctx.fillStyle = "#FFFFFF"; ctx.font = "700 170px " + bas;
+      ctx.fillStyle = "#FFFFFF"; ctx.font = "400 170px " + bas;
       ctx.fillText("%", L - 6, 500); var pw = ctx.measureText("%").width;
-      ctx.font = "700 470px " + bas; ctx.fillText(String(v.yuzde), L + pw + 4, 690);
+      ctx.font = "400 470px " + bas; ctx.fillText(String(v.yuzde), L + pw + 4, 690);
 
       // karakter adı
-      var ic = W - 2 * L, fs = 150; ctx.font = "700 " + fs + "px " + bas;
+      var ic = W - 2 * L, fs = 150; ctx.font = "400 " + fs + "px " + bas;
       var kel = v.birincil.split(" "), satir = kel.length > 1 && !/\+/.test(v.birincil) ? [kel.slice(0, Math.ceil(kel.length / 2)).join(" "), kel.slice(Math.ceil(kel.length / 2)).join(" ")] : satirlar(ctx, v.birincil, ic);
-      while (satir.some(function (t) { return ctx.measureText(t).width > ic; }) && fs > 70) { fs -= 6; ctx.font = "700 " + fs + "px " + bas; satir = satirlar(ctx, v.birincil, ic); }
+      while (satir.some(function (t) { return ctx.measureText(t).width > ic; }) && fs > 70) { fs -= 6; ctx.font = "400 " + fs + "px " + bas; satir = satirlar(ctx, v.birincil, ic); }
       satir = satir.slice(0, 3);
       var y = 830;
       satir.forEach(function (t, j) { ctx.fillText(t, L, y + j * fs * .95); });
@@ -96,16 +96,16 @@
         var bx = L + 300, bw = W - L - bx - 100;
         yuvarlak(ctx, bx, yy - 19, bw, 12, 6); ctx.fillStyle = "rgba(255,255,255,.1)"; ctx.fill();
         yuvarlak(ctx, bx, yy - 19, Math.max(12, bw * p.yuzde / 100), 12, 6); ctx.fillStyle = p.renk; ctx.fill();
-        ctx.fillStyle = "#FFFFFF"; ctx.font = "700 30px " + bas; ctx.textAlign = "right"; ctx.fillText("%" + p.yuzde, W - L, yy); ctx.textAlign = "left";
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "400 30px " + bas; ctx.textAlign = "right"; ctx.fillText("%" + p.yuzde, W - L, yy); ctx.textAlign = "left";
       });
 
       // ikon + alt imza
       ctx.globalAlpha = .9; ctx.drawImage(ikonB, W - L - 110, 96 + 110, 110, 110); ctx.globalAlpha = 1;
-      ctx.fillStyle = "#FFFFFF"; ctx.font = "700 46px " + bas; ctx.fillText("Sen hangisisin?", L, H - 150);
+      ctx.fillStyle = "#FFFFFF"; ctx.font = "400 46px " + bas; ctx.fillText("Sen hangisisin?", L, H - 150);
       ctx.fillStyle = "#9A9AA6"; ctx.font = "600 28px " + font; ctx.fillText("DOĞUŞ EXPERIENCE · RE/MAX Doğuş · Kadıköy", L, H - 96);
       var ng = ctx.createLinearGradient(W - L - 220, 0, W - L, 0); ng.addColorStop(0, "#FF4D8D"); ng.addColorStop(1, "#FFB13D");
       ctx.fillStyle = ng; yuvarlak(ctx, W - L - 220, H - 196, 220, 64, 32); ctx.fill();
-      ctx.fillStyle = "#0A0A0B"; ctx.font = "700 30px " + bas; ctx.textAlign = "center"; ctx.fillText("Testi çöz ↗", W - L - 110, H - 153); ctx.textAlign = "left";
+      ctx.fillStyle = "#0A0A0B"; ctx.font = "600 30px " + font; ctx.textAlign = "center"; ctx.fillText("Testi çöz →", W - L - 110, H - 153); ctx.textAlign = "left";
       return new Promise(function (ok, hata) { cv.toBlob(function (b) { b ? ok(b) : hata(new Error("toBlob")); }, "image/png"); });
     });
   }
