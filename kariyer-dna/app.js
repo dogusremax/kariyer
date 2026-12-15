@@ -215,7 +215,7 @@
           durum.alan = k; durum.akis = akis; durum.sonuc = null; durum.sunucu = false; kaydet();
           b.setAttribute("aria-pressed", "true");
           olay("alan_sec", k);
-          setTimeout(function () { git("bilgi"); }, 180);
+          setTimeout(function () { git("bilgi"); }, 60);
         };
       });
     });
