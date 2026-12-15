@@ -115,12 +115,15 @@
 
   /* ---------- yönlendirme ---------- */
   var gecerli = "", ilerlemeZaman = null;
+  var yer = null; // adres çubuğu değiştirilemiyorsa (kısıtlı çerçeve) ekran adı burada tutulur
   function git(h, degistir) {
-    if (("#" + h) === location.hash) return goster();
-    if (degistir) history.replaceState(null, "", "#" + h); else location.hash = h;
+    if (("#" + h) === location.hash && yer === null) return goster();
+    yer = null;
+    try { if (degistir) history.replaceState(null, "", "#" + h); else location.hash = h; } catch (_) { }
+    if (location.hash !== "#" + h && !(h === "" && location.hash === "")) { yer = h; return goster(); }
     if (degistir) goster();
   }
-  window.addEventListener("hashchange", goster);
+  window.addEventListener("hashchange", function () { yer = null; goster(); });
   $("#geri").addEventListener("click", function () { history.length > 1 ? history.back() : git("", true); });
 
   function ust(ayar) {
@@ -146,7 +149,7 @@
   }
 
   function goster() {
-    var h = (location.hash || "").replace(/^#/, "");
+    var h = yer !== null ? yer : (location.hash || "").replace(/^#/, "");
     gecerli = h;
     clearTimeout(ilerlemeZaman); // kullanıcı geçiş sırasında geri bastıysa otomatik ilerleme iptal
     document.documentElement.style.removeProperty("--k");
@@ -215,7 +218,7 @@
           durum.alan = k; durum.akis = akis; durum.sonuc = null; durum.sunucu = false; kaydet();
           b.setAttribute("aria-pressed", "true");
           olay("alan_sec", k);
-          setTimeout(function () { git("bilgi"); }, 180);
+          setTimeout(function () { git("bilgi"); }, 60);
         };
       });
     });
@@ -284,10 +287,8 @@
     olay("test_bitir");
     ciz('<div class="analiz"><div class="halka" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#2F80ED"/><stop offset="1" stop-color="#67B7FF" stop-opacity=".1"/></linearGradient></defs><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.08)" stroke-width="6" fill="none"/><circle cx="60" cy="60" r="52" stroke="url(#g)" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="230 400"/></svg></div>' +
       '<h1 class="baslik">DNA\'n analiz ediliyor...</h1><p class="alt">Çalışma karakterin ortaya çıkıyor.</p></div>', {}, null);
-    var bekle = sonucuSunucuyaYaz();
-    var zaman = new Promise(function (r) { setTimeout(r, 1300); });
-    var sinir = new Promise(function (r) { setTimeout(r, 4000); }); // sunucu yavaşsa kullanıcıyı bekletme
-    Promise.all([zaman, Promise.race([bekle, sinir])]).then(function () { if (gecerli === "analiz") git("sonuc", true); });
+    try { sonucuSunucuyaYaz().catch(function () { }); } catch (_) { } // gönderme arka planda; kullanıcıyı bekletmez
+    setTimeout(function () { if (gecerli === "analiz") git("sonuc", true); }, 2600);
   }
 
   /* ---------- Ekran 6: sonuç ---------- */
